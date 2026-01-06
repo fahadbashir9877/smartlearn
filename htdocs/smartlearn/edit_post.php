@@ -1,0 +1,116 @@
+<?php include('header_dashboard.php'); ?>
+<?php include('session.php'); ?>
+<?php $get_id = $_GET['id']; ?>
+<?php
+
+ $get_id1 = $_POST['id'];
+ ?>
+    <body>
+	<?php include('navbar_teacher_subj.php'); ?>
+        <div class="container-fluid">
+            <div class="row-fluid">
+			
+                <div class="span9" id="content">
+				
+                     <div class="row-fluid">
+					
+					 
+                        <!-- block -->
+                        <div id="block_bg" class="block" style="margin: 11em 0em; width:100%; margin-left:180px; border-radius:10px; ">
+						
+                            <div class="navbar navbar-inner block-header">
+                                <div id="" class="muted pull-left"></div>
+                            </div>
+                            <div class="block-content collapse in">
+                                <div class="span12">
+								<a href="announcements.php<?php echo '?id='.$get_id; ?>"><i class="icon-arrow-left icon-large"></i> Back</a>
+								<br>
+								<br>
+								<form method="post">
+									 <?php
+								 $query_announcement = mysqli_query($conn,"select * from teacher_class_announcements
+																	where teacher_id = '$session_id' and teacher_class_announcements_id = '$get_id1'  and  teacher_class_id = '$get_id' order by date DESC
+																	")or die(mysqli_error());
+								$row = mysqli_fetch_array($query_announcement);
+								 $id = $row['teacher_class_announcements_id'];
+								 ?>
+								 <input type="hidden" name="id" value="<?php echo $id; ?>">
+								<textarea name="content" id="ckeditor_full">
+								<?php echo $row['content']; ?>
+								</textarea>
+								<br>
+								<button name="post" style="font-size: 13px;
+    border-radius: 20px;
+    padding: 12px 20px;
+    background-color: rgb(155, 122, 161);
+    text-transform: uppercase;
+    color: rgb(100, 9, 93);
+    letter-spacing: 0.25px;     transition: all 0.3s ease 0s; border: 0;
+    outline: 0; color:white;"><i class="icon-check icon-large"></i> Post</button>
+								</form>
+                                </div>
+								
+								<?php
+									if (isset($_POST['post'])){
+									$content = $_POST['content'];
+									$id = $_POST['id'];
+									
+									mysqli_query($conn,"update teacher_class_announcements  set content = '$content' where teacher_class_announcements_id = '$id' ")or die(mysqli_error());
+									?>
+									<script>
+									 window.location = 'announcements.php<?php echo '?id='.$get_id; ?>'; 
+									</script>
+									<?php
+									}
+								?>
+                            </div>
+                        </div>
+                        <!-- /block -->
+                    </div>
+
+
+                </div>
+				
+			
+
+
+					<script type="text/javascript">
+	$(document).ready( function() {
+
+		
+		$('.remove').click( function() {
+		
+		var id = $(this).attr("id");
+			$.ajax({
+			type: "POST",
+			url: "remove_announcements.php",
+			data: ({id: id}),
+			cache: false,
+			success: function(html){
+			$("#del"+id).fadeOut('slow', function(){ $(this).remove();}); 
+			$('#'+id).modal('hide');
+			$.jGrowl("Your Post is Successfully Deleted", { header: 'Data Delete' });
+		
+			}
+			}); 
+			
+			return false;
+		});				
+	});
+
+</script>
+					
+                </div>
+				
+			
+            </div>
+			
+		
+		
+		
+			
+		<?php include('footer.php'); ?>
+        </div>
+		<?php include('script.php'); ?>
+    </body>
+</html>

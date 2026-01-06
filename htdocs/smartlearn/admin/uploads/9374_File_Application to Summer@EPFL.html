@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<!-- saved from url=(0061)https://summer.epfl.ch/apply/ec778dae8c7035f3f2c57a1069318890 -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application to Summer@EPFL</title>
+    <link rel="shortcut icon" href="https://summer.epfl.ch/apply/logoEpfl.ico">
+    <link href="./Application to Summer@EPFL_files/css" rel="stylesheet">
+    <link href="./Application to Summer@EPFL_files/css(1)" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="./Application to Summer@EPFL_files/apply.css">
+    <script>
+     function htmlSpecialCharsDecode(text) {
+       return text.replace(/&amp;/g, "&")
+		  .replace(/&quot;/g, "\"")
+		  .replace(/&#039;/g, "'")  // not normally converted by PHP's htmlspecialchars_decode()
+		  .replace(/&apos;/g, "'")  // not normally converted by PHP's htmlspecialchars_decode()
+		  .replace(/&lt;/g, "<")
+		  .replace(/&gt;/g, ">");
+     }
+
+     function enableOrDisableSubmit() {
+       // decide state of submit button
+       var errorSubmitFound = false;
+       var errorFields = document.getElementsByClassName("error-field");  
+       var i;
+       for (i = 0; i < errorFields.length; i++) {
+	 if (errorFields[i].classList.contains("error") ||
+	     errorFields[i].classList.contains("error-submit")) {
+	   errorSubmitFound = true;
+	 }
+       }
+       if (errorSubmitFound) {
+	 document.getElementById("button-submit").classList.add('disabled');
+       } else {
+	 document.getElementById("button-submit").classList.remove('disabled');
+       }
+     }
+     
+     function enableOrDisableFileSubmit() {
+       if (document.getElementById("fileType").value &&
+	   document.getElementById("fileToUpload").value) {
+	 document.getElementById('button-upload').classList.remove('disabled');
+       } else {
+	 document.getElementById('button-upload').classList.add('disabled');
+       }
+     }
+
+     var initialValue;
+
+     function saveInitialValue(field) {
+       initialValue = document.getElementById(field).value;
+     }
+     
+     function validate(field) {
+       var xmlhttp;
+       if (window.XMLHttpRequest) {
+	 // code for IE7+, Firefox, Chrome, Opera, Safari
+	 xmlhttp = new XMLHttpRequest();
+       } else {
+	 // code for IE6, IE5
+	 xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
+       }
+       xmlhttp.onreadystatechange = function() {
+	 if (this.readyState == 4 && this.status == 200) {
+	   // get response
+	   var response;
+	   response = xmlhttp.responseText;
+	   // unpack AJAX response
+	   var responseArgs = response.split("&");
+	   responseArgs = responseArgs.map(function(e) { return decodeURIComponent(e); });
+	   // execute commands from AJAX response
+	   while (Object.keys(responseArgs).length >= 3) {
+	     var command = responseArgs.shift();
+	     var target = responseArgs.shift();
+	     var content = responseArgs.shift();
+	     if (command === "INNER") {
+	       document.getElementById(target).innerHTML = content;
+	     } else if (command === "INNERAPPEND") {
+	       document.getElementById(target).innerHTML += content;
+	     } else if (command === "DISABLE") {
+	       document.getElementById(target).disabled = true;
+	     } else if (command === "ENABLE") {
+	       document.getElementById(target).disabled = false;
+	     } else if (command === "VALUE") {
+	       document.getElementById(target).value = content;
+	     } else if (command === "VALUEIFEMPTY") {
+	       if ((document.getElementById(target).value == null) || (document.getElementById(target).value == "")) {
+		 document.getElementById(target).value = content;
+	       }
+	     }
+	   }
+	   // update submit button
+	   enableOrDisableSubmit();
+	 }
+       }
+       var url = window.location.href.split('?')[0];
+       url = url.replace(/view$/i, "");
+       url = url.replace(/\/$/, "");
+       url = url.replace(/[a-f0-9]{32}$/i, "");
+       url = url.replace(/\/$/, "");
+       url = url + "/validate";
+       xmlhttp.open("POST", url, true);
+       xmlhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+       var changedFieldArgs = "changed=";
+       if (document.getElementById(field).value !== initialValue) {
+	 changedFieldArgs += encodeURIComponent(field);
+       }
+       // save initial value in case we do not lose focus
+       initialValue = document.getElementById(field).value;
+       // "Other" fields should not be validated per se, but their parent field should be validated instead
+       if (field.endsWith('Other')) {
+	 field = field.replace(/Other$/g, "");
+       }
+       var value = document.getElementById(field).value;
+       var args = "field=" + encodeURIComponent(field) + "&value=" + encodeURIComponent(value);
+       // see if additional context is needed, depending on the field being validated
+       var additionalArgs = [];
+       if (field === 'currentInstitution') {
+	 additionalArgs.push('currentCountry', document.getElementById('currentCountry').value);
+	 additionalArgs.push('currentInstitutionOther', document.getElementById('currentInstitutionOther').value);
+       } else if (field === 'previousInstitution') {
+	 additionalArgs.push('previousCountry', document.getElementById('previousCountry').value);
+	 additionalArgs.push('previousInstitutionOther', document.getElementById('previousInstitutionOther').value);
+       } else if (field === 'howLearnt') {
+	 additionalArgs.push('howLearntOther', document.getElementById('howLearntOther').value);
+       }
+       additionalArgs = additionalArgs.map(function(e) { return encodeURIComponent(e); });
+       var additionalArgsCombined = "args=" + encodeURIComponent(additionalArgs.join("&"));
+       args += "&" + additionalArgsCombined;
+       args += "&" + changedFieldArgs;
+       xmlhttp.send(args);
+     }
+     
+     function onloadActivities() {
+       // if there is a message to show, make it visible
+       if (document.getElementById('message-text')) {
+	 document.getElementById('message').style.opacity = 1;
+       }
+
+       // go back to the previous position
+       window.scrollTo(0, 0);
+
+       // get all values for the selectors
+       document.getElementById("gender").value = htmlSpecialCharsDecode("F");
+       document.getElementById("nationality").value = htmlSpecialCharsDecode("PK");
+       document.getElementById("currentCountry").value = htmlSpecialCharsDecode("PK");
+       document.getElementById("currentInstitution").value = htmlSpecialCharsDecode("Other");
+       document.getElementById("currentProgramme").value = htmlSpecialCharsDecode("B-SE");
+       document.getElementById("previousCountry").value = htmlSpecialCharsDecode("PK");
+       document.getElementById("previousInstitution").value = htmlSpecialCharsDecode("Superior University, Lahore");
+       document.getElementById("previousProgramme").value = htmlSpecialCharsDecode("");
+       document.getElementById("domain1").value = htmlSpecialCharsDecode("AIML");
+       document.getElementById("domain2").value = htmlSpecialCharsDecode("HCI");
+       document.getElementById("domain3").value = htmlSpecialCharsDecode("OSN");
+       document.getElementById("supervisor1").value = htmlSpecialCharsDecode("");
+       document.getElementById("supervisor2").value = htmlSpecialCharsDecode("");
+       document.getElementById("supervisor3").value = htmlSpecialCharsDecode("");
+       document.getElementById("howLearnt").value = htmlSpecialCharsDecode("Web");
+       document.getElementById("privacyOk").value = htmlSpecialCharsDecode("T");
+
+       if (false) {
+	 // make read only by disabling or hiding
+	 var inputFields = document.getElementsByTagName('input');
+	 var i;
+	 for (i = 0; i < inputFields.length; i++) {
+	   inputFields[i].disabled = true;
+	 }
+	 var selectFields = document.getElementsByTagName('select');
+	 for (i = 0; i < selectFields.length; i++) {
+	   selectFields[i].disabled = true;
+	 }
+	 var readonlySpans = document.getElementsByClassName('readonly');
+	 for (i = 0; i < readonlySpans.length; i++) {
+	   readonlySpans[i].style.display = 'none';
+	 }
+	 var instructionsDivs = document.getElementsByClassName('instructions');
+	 for (i = 0; i < instructionsDivs.length; i++) {
+	   instructionsDivs[i].style.display = 'none';
+	 }
+	 var buttonDivs = document.getElementsByClassName('buttons');
+	 for (i = 0; i < buttonDivs.length; i++) {
+	   buttonDivs[i].style.display = 'none';
+	 }
+	 var buttonDivs = document.getElementsByClassName('buttons-final');
+	 for (i = 0; i < buttonDivs.length; i++) {
+	   buttonDivs[i].style.display = 'none';
+	 }
+	 var uploadDivs = document.getElementsByClassName('upload');
+	 for (i = 0; i < uploadDivs.length; i++) {
+	   uploadDivs[i].style.display = 'none';
+	 }
+       } else {
+	 // if normal mode, enable or disable following ordinary rules
+	 saveInitialValue('currentInstitution');  // make sure that validate() does not notice any change
+	 validate('currentInstitution');          // disable currentInstitutionOther and currentWeb if needed
+	 saveInitialValue('previousInstitution'); // make sure that validate() does not notice any change
+	 validate('previousInstitution');         // disable previousInstitutionOther and previousWeb if needed
+	 saveInitialValue('howLearnt');           // make sure that validate() does not notice any change
+	 validate('howLearnt');                   // disable howLearntOther if needed
+
+	 enableOrDisableSubmit();
+       }
+
+       // if there is a message (and there must be one) make it disappear after some time
+       if (document.getElementById('message')) {
+	 setTimeout(function(){
+	   document.getElementById('message').style.opacity = 0;
+	 }, 3000);
+       }
+     }
+
+     function onsubmitActivities() {
+       var doc = document.documentElement;
+       var left = (window.pageXOffset || doc.scrollLeft) - (doc.clientLeft || 0);
+       var top = (window.pageYOffset || doc.scrollTop)  - (doc.clientTop || 0);
+       document.getElementById("xPos").value = left;
+       document.getElementById("yPos").value = top;
+       document.getElementById("currentInstitutionOther").disabled = false;
+       document.getElementById("currentWeb").disabled = false;
+       document.getElementById("previousInstitutionOther").disabled = false;
+       document.getElementById("previousWeb").disabled = false;
+       document.getElementById("howLearntOther").disabled = false;
+       return true; // do submit, eventually
+     }
+    </script>
+  </head>
+  
+  <body onpageshow="onloadActivities()" data-new-gr-c-s-check-loaded="14.1040.0" data-gr-ext-installed="">
+    <div class="pre-header">
+      <img width="20%" src="./Application to Summer@EPFL_files/logoEpfl.svg" alt="EPFL">
+      <p>Summer@EPFL</p>
+    </div>
+
+    <div id="message" class="message" style="opacity: 0">
+      &nbsp;&nbsp;
+    </div>
+    
+    <div class="announcements"><strong>SPECIAL INFORMATION</strong><br>
+  This website will remain open to registered applicants until<br>
+  Monday 29th November 2021 Anywhere-on-Earth</div>
+
+    <div class="header">
+      Your Data
+    </div>
+
+    <div class="instructions">
+      Fill in at least all mandatory fields.<br>
+      Remember to save periodically.<br>
+      You can submit as many times as you wish.<br>
+    </div>
+
+    <form action="https://summer.epfl.ch/apply/ec778dae8c7035f3f2c57a1069318890" method="POST" accept-charset="utf-8" enctype="multipart/form-data" onsubmit="onsubmitActivities()" onkeydown="return event.key != &#39;Enter&#39;;">
+      <input id="xPos" type="hidden" name="xPos">
+      <input id="yPos" type="hidden" name="yPos">
+      <div class="fields">
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">E-mail:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      aishashaz222@gmail.com
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="email-error"><div class="error-field">Cannot be modified</div></div>
+	  </div>
+	</div>
+	<div class="row-spacing"></div>
+
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">First name:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="firstName" type="text" name="firstName" value="Ayesha" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="firstName-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Last name:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="lastName" type="text" name="lastName" value="Zaka" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="lastName-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Gender:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="gender" name="gender" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option>
+		<option value="F">Female</option>
+		<option value="M">Male</option>
+		<option value="O">Other</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="gender-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Birth date:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="birthDate" type="text" name="birthDate" placeholder="DD-MM-YYYY" value="27-07-1997" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="birthDate-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Nationality:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="nationality" name="nationality" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="AF">Afghanistan</option><option value="AL">Albania</option><option value="DZ">Algeria</option><option value="AS">American Samoa</option><option value="AD">Andorra</option><option value="AO">Angola</option><option value="AI">Anguilla</option><option value="AQ">Antarctica</option><option value="AG">Antigua and Barbuda</option><option value="AR">Argentina</option><option value="AM">Armenia</option><option value="AW">Aruba</option><option value="AU">Australia</option><option value="AT">Austria</option><option value="AZ">Azerbaijan</option><option value="BS">Bahamas</option><option value="BH">Bahrain</option><option value="BD">Bangladesh</option><option value="BB">Barbados</option><option value="BY">Belarus</option><option value="BE">Belgium</option><option value="BZ">Belize</option><option value="BJ">Benin</option><option value="BM">Bermuda</option><option value="BT">Bhutan</option><option value="BO">Bolivia (Plurinational State of)</option><option value="BQ">Bonaire, Sint Eustatius and Saba</option><option value="BA">Bosnia and Herzegovina</option><option value="BW">Botswana</option><option value="BV">Bouvet Island</option><option value="BR">Brazil</option><option value="IO">British Indian Ocean Territory</option><option value="BN">Brunei Darussalam</option><option value="BG">Bulgaria</option><option value="BF">Burkina Faso</option><option value="BI">Burundi</option><option value="CV">Cabo Verde</option><option value="KH">Cambodia</option><option value="CM">Cameroon</option><option value="CA">Canada</option><option value="KY">Cayman Islands</option><option value="CF">Central African Republic</option><option value="TD">Chad</option><option value="CL">Chile</option><option value="CN">China</option><option value="CX">Christmas Island</option><option value="CC">Cocos (Keeling) Islands</option><option value="CO">Colombia</option><option value="KM">Comoros</option><option value="CG">Congo</option><option value="CD">Congo, Democratic Republic of the</option><option value="CK">Cook Islands</option><option value="CR">Costa Rica</option><option value="HR">Croatia</option><option value="CU">Cuba</option><option value="CW">Curaçao</option><option value="CY">Cyprus</option><option value="CZ">Czechia</option><option value="CI">Côte d'Ivoire</option><option value="DK">Denmark</option><option value="DJ">Djibouti</option><option value="DM">Dominica</option><option value="DO">Dominican Republic</option><option value="EC">Ecuador</option><option value="EG">Egypt</option><option value="SV">El Salvador</option><option value="GQ">Equatorial Guinea</option><option value="ER">Eritrea</option><option value="EE">Estonia</option><option value="SZ">Eswatini</option><option value="ET">Ethiopia</option><option value="FK">Falkland Islands (Malvinas)</option><option value="FO">Faroe Islands</option><option value="FJ">Fiji</option><option value="FI">Finland</option><option value="FR">France</option><option value="GF">French Guiana</option><option value="PF">French Polynesia</option><option value="TF">French Southern Territories</option><option value="GA">Gabon</option><option value="GM">Gambia</option><option value="GE">Georgia</option><option value="DE">Germany</option><option value="GH">Ghana</option><option value="GI">Gibraltar</option><option value="GR">Greece</option><option value="GL">Greenland</option><option value="GD">Grenada</option><option value="GP">Guadeloupe</option><option value="GU">Guam</option><option value="GT">Guatemala</option><option value="GG">Guernsey</option><option value="GN">Guinea</option><option value="GW">Guinea-Bissau</option><option value="GY">Guyana</option><option value="HT">Haiti</option><option value="HM">Heard Island and McDonald Islands</option><option value="VA">Holy See</option><option value="HN">Honduras</option><option value="HK">Hong Kong</option><option value="HU">Hungary</option><option value="IS">Iceland</option><option value="IN">India</option><option value="ID">Indonesia</option><option value="IR">Iran (Islamic Republic of)</option><option value="IQ">Iraq</option><option value="IE">Ireland</option><option value="IM">Isle of Man</option><option value="IL">Israel</option><option value="IT">Italy</option><option value="JM">Jamaica</option><option value="JP">Japan</option><option value="JE">Jersey</option><option value="JO">Jordan</option><option value="KZ">Kazakhstan</option><option value="KE">Kenya</option><option value="KI">Kiribati</option><option value="KP">Korea (Democratic People's Republic of)</option><option value="KR">Korea, Republic of</option><option value="KW">Kuwait</option><option value="KG">Kyrgyzstan</option><option value="LA">Lao People's Democratic Republic</option><option value="LV">Latvia</option><option value="LB">Lebanon</option><option value="LS">Lesotho</option><option value="LR">Liberia</option><option value="LY">Libya</option><option value="LI">Liechtenstein</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MO">Macao</option><option value="MG">Madagascar</option><option value="MW">Malawi</option><option value="MY">Malaysia</option><option value="MV">Maldives</option><option value="ML">Mali</option><option value="MT">Malta</option><option value="MH">Marshall Islands</option><option value="MQ">Martinique</option><option value="MR">Mauritania</option><option value="MU">Mauritius</option><option value="YT">Mayotte</option><option value="MX">Mexico</option><option value="FM">Micronesia (Federated States of)</option><option value="MD">Moldova, Republic of</option><option value="MC">Monaco</option><option value="MN">Mongolia</option><option value="ME">Montenegro</option><option value="MS">Montserrat</option><option value="MA">Morocco</option><option value="MZ">Mozambique</option><option value="MM">Myanmar</option><option value="NA">Namibia</option><option value="NR">Nauru</option><option value="NP">Nepal</option><option value="NL">Netherlands</option><option value="NC">New Caledonia</option><option value="NZ">New Zealand</option><option value="NI">Nicaragua</option><option value="NE">Niger</option><option value="NG">Nigeria</option><option value="NU">Niue</option><option value="NF">Norfolk Island</option><option value="MP">Northern Mariana Islands</option><option value="MK">North Macedonia</option><option value="NO">Norway</option><option value="OM">Oman</option><option value="PK">Pakistan</option><option value="PW">Palau</option><option value="PS">Palestine, State of</option><option value="PA">Panama</option><option value="PG">Papua New Guinea</option><option value="PY">Paraguay</option><option value="PE">Peru</option><option value="PH">Philippines</option><option value="PN">Pitcairn</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="PR">Puerto Rico</option><option value="QA">Qatar</option><option value="RO">Romania</option><option value="RU">Russian Federation</option><option value="RW">Rwanda</option><option value="RE">Réunion</option><option value="BL">Saint Barthélemy</option><option value="SH">Saint Helena, Ascension and Tristan da Cunha</option><option value="KN">Saint Kitts and Nevis</option><option value="LC">Saint Lucia</option><option value="MF">Saint Martin (French part)</option><option value="PM">Saint Pierre and Miquelon</option><option value="VC">Saint Vincent and the Grenadines</option><option value="WS">Samoa</option><option value="SM">San Marino</option><option value="ST">Sao Tome and Principe</option><option value="SA">Saudi Arabia</option><option value="SN">Senegal</option><option value="RS">Serbia</option><option value="SC">Seychelles</option><option value="SL">Sierra Leone</option><option value="SG">Singapore</option><option value="SX">Sint Maarten (Dutch part)</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="SB">Solomon Islands</option><option value="SO">Somalia</option><option value="ZA">South Africa</option><option value="GS">South Georgia and the South Sandwich Islands</option><option value="SS">South Sudan</option><option value="ES">Spain</option><option value="LK">Sri Lanka</option><option value="SD">Sudan</option><option value="SR">Suriname</option><option value="SJ">Svalbard and Jan Mayen</option><option value="SE">Sweden</option><option value="CH">Switzerland</option><option value="SY">Syrian Arab Republic</option><option value="TW">Taiwan, Province of China</option><option value="TJ">Tajikistan</option><option value="TZ">Tanzania, United Republic of</option><option value="TH">Thailand</option><option value="TL">Timor-Leste</option><option value="TG">Togo</option><option value="TK">Tokelau</option><option value="TO">Tonga</option><option value="TT">Trinidad and Tobago</option><option value="TN">Tunisia</option><option value="TR">Turkey</option><option value="TM">Turkmenistan</option><option value="TC">Turks and Caicos Islands</option><option value="TV">Tuvalu</option><option value="UG">Uganda</option><option value="UA">Ukraine</option><option value="AE">United Arab Emirates</option><option value="GB">United Kingdom of Great Britain and Northern Ireland</option><option value="UM">United States Minor Outlying Islands</option><option value="US">United States of America</option><option value="UY">Uruguay</option><option value="UZ">Uzbekistan</option><option value="VU">Vanuatu</option><option value="VE">Venezuela (Bolivarian Republic of)</option><option value="VN">Viet Nam</option><option value="VG">Virgin Islands (British)</option><option value="VI">Virgin Islands (U.S.)</option><option value="WF">Wallis and Futuna</option><option value="EH">Western Sahara</option><option value="YE">Yemen</option><option value="ZM">Zambia</option><option value="ZW">Zimbabwe</option><option value="AX">Åland Islands</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="nationality-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="row-spacing"></div>
+
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Country of your current institution:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="currentCountry" name="currentCountry" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="AF">Afghanistan</option><option value="AL">Albania</option><option value="DZ">Algeria</option><option value="AS">American Samoa</option><option value="AD">Andorra</option><option value="AO">Angola</option><option value="AI">Anguilla</option><option value="AQ">Antarctica</option><option value="AG">Antigua and Barbuda</option><option value="AR">Argentina</option><option value="AM">Armenia</option><option value="AW">Aruba</option><option value="AU">Australia</option><option value="AT">Austria</option><option value="AZ">Azerbaijan</option><option value="BS">Bahamas</option><option value="BH">Bahrain</option><option value="BD">Bangladesh</option><option value="BB">Barbados</option><option value="BY">Belarus</option><option value="BE">Belgium</option><option value="BZ">Belize</option><option value="BJ">Benin</option><option value="BM">Bermuda</option><option value="BT">Bhutan</option><option value="BO">Bolivia (Plurinational State of)</option><option value="BQ">Bonaire, Sint Eustatius and Saba</option><option value="BA">Bosnia and Herzegovina</option><option value="BW">Botswana</option><option value="BV">Bouvet Island</option><option value="BR">Brazil</option><option value="IO">British Indian Ocean Territory</option><option value="BN">Brunei Darussalam</option><option value="BG">Bulgaria</option><option value="BF">Burkina Faso</option><option value="BI">Burundi</option><option value="CV">Cabo Verde</option><option value="KH">Cambodia</option><option value="CM">Cameroon</option><option value="CA">Canada</option><option value="KY">Cayman Islands</option><option value="CF">Central African Republic</option><option value="TD">Chad</option><option value="CL">Chile</option><option value="CN">China</option><option value="CX">Christmas Island</option><option value="CC">Cocos (Keeling) Islands</option><option value="CO">Colombia</option><option value="KM">Comoros</option><option value="CG">Congo</option><option value="CD">Congo, Democratic Republic of the</option><option value="CK">Cook Islands</option><option value="CR">Costa Rica</option><option value="HR">Croatia</option><option value="CU">Cuba</option><option value="CW">Curaçao</option><option value="CY">Cyprus</option><option value="CZ">Czechia</option><option value="CI">Côte d'Ivoire</option><option value="DK">Denmark</option><option value="DJ">Djibouti</option><option value="DM">Dominica</option><option value="DO">Dominican Republic</option><option value="EC">Ecuador</option><option value="EG">Egypt</option><option value="SV">El Salvador</option><option value="GQ">Equatorial Guinea</option><option value="ER">Eritrea</option><option value="EE">Estonia</option><option value="SZ">Eswatini</option><option value="ET">Ethiopia</option><option value="FK">Falkland Islands (Malvinas)</option><option value="FO">Faroe Islands</option><option value="FJ">Fiji</option><option value="FI">Finland</option><option value="FR">France</option><option value="GF">French Guiana</option><option value="PF">French Polynesia</option><option value="TF">French Southern Territories</option><option value="GA">Gabon</option><option value="GM">Gambia</option><option value="GE">Georgia</option><option value="DE">Germany</option><option value="GH">Ghana</option><option value="GI">Gibraltar</option><option value="GR">Greece</option><option value="GL">Greenland</option><option value="GD">Grenada</option><option value="GP">Guadeloupe</option><option value="GU">Guam</option><option value="GT">Guatemala</option><option value="GG">Guernsey</option><option value="GN">Guinea</option><option value="GW">Guinea-Bissau</option><option value="GY">Guyana</option><option value="HT">Haiti</option><option value="HM">Heard Island and McDonald Islands</option><option value="VA">Holy See</option><option value="HN">Honduras</option><option value="HK">Hong Kong</option><option value="HU">Hungary</option><option value="IS">Iceland</option><option value="IN">India</option><option value="ID">Indonesia</option><option value="IR">Iran (Islamic Republic of)</option><option value="IQ">Iraq</option><option value="IE">Ireland</option><option value="IM">Isle of Man</option><option value="IL">Israel</option><option value="IT">Italy</option><option value="JM">Jamaica</option><option value="JP">Japan</option><option value="JE">Jersey</option><option value="JO">Jordan</option><option value="KZ">Kazakhstan</option><option value="KE">Kenya</option><option value="KI">Kiribati</option><option value="KP">Korea (Democratic People's Republic of)</option><option value="KR">Korea, Republic of</option><option value="KW">Kuwait</option><option value="KG">Kyrgyzstan</option><option value="LA">Lao People's Democratic Republic</option><option value="LV">Latvia</option><option value="LB">Lebanon</option><option value="LS">Lesotho</option><option value="LR">Liberia</option><option value="LY">Libya</option><option value="LI">Liechtenstein</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MO">Macao</option><option value="MG">Madagascar</option><option value="MW">Malawi</option><option value="MY">Malaysia</option><option value="MV">Maldives</option><option value="ML">Mali</option><option value="MT">Malta</option><option value="MH">Marshall Islands</option><option value="MQ">Martinique</option><option value="MR">Mauritania</option><option value="MU">Mauritius</option><option value="YT">Mayotte</option><option value="MX">Mexico</option><option value="FM">Micronesia (Federated States of)</option><option value="MD">Moldova, Republic of</option><option value="MC">Monaco</option><option value="MN">Mongolia</option><option value="ME">Montenegro</option><option value="MS">Montserrat</option><option value="MA">Morocco</option><option value="MZ">Mozambique</option><option value="MM">Myanmar</option><option value="NA">Namibia</option><option value="NR">Nauru</option><option value="NP">Nepal</option><option value="NL">Netherlands</option><option value="NC">New Caledonia</option><option value="NZ">New Zealand</option><option value="NI">Nicaragua</option><option value="NE">Niger</option><option value="NG">Nigeria</option><option value="NU">Niue</option><option value="NF">Norfolk Island</option><option value="MP">Northern Mariana Islands</option><option value="MK">North Macedonia</option><option value="NO">Norway</option><option value="OM">Oman</option><option value="PK">Pakistan</option><option value="PW">Palau</option><option value="PS">Palestine, State of</option><option value="PA">Panama</option><option value="PG">Papua New Guinea</option><option value="PY">Paraguay</option><option value="PE">Peru</option><option value="PH">Philippines</option><option value="PN">Pitcairn</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="PR">Puerto Rico</option><option value="QA">Qatar</option><option value="RO">Romania</option><option value="RU">Russian Federation</option><option value="RW">Rwanda</option><option value="RE">Réunion</option><option value="BL">Saint Barthélemy</option><option value="SH">Saint Helena, Ascension and Tristan da Cunha</option><option value="KN">Saint Kitts and Nevis</option><option value="LC">Saint Lucia</option><option value="MF">Saint Martin (French part)</option><option value="PM">Saint Pierre and Miquelon</option><option value="VC">Saint Vincent and the Grenadines</option><option value="WS">Samoa</option><option value="SM">San Marino</option><option value="ST">Sao Tome and Principe</option><option value="SA">Saudi Arabia</option><option value="SN">Senegal</option><option value="RS">Serbia</option><option value="SC">Seychelles</option><option value="SL">Sierra Leone</option><option value="SG">Singapore</option><option value="SX">Sint Maarten (Dutch part)</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="SB">Solomon Islands</option><option value="SO">Somalia</option><option value="ZA">South Africa</option><option value="GS">South Georgia and the South Sandwich Islands</option><option value="SS">South Sudan</option><option value="ES">Spain</option><option value="LK">Sri Lanka</option><option value="SD">Sudan</option><option value="SR">Suriname</option><option value="SJ">Svalbard and Jan Mayen</option><option value="SE">Sweden</option><option value="CH">Switzerland</option><option value="SY">Syrian Arab Republic</option><option value="TW">Taiwan, Province of China</option><option value="TJ">Tajikistan</option><option value="TZ">Tanzania, United Republic of</option><option value="TH">Thailand</option><option value="TL">Timor-Leste</option><option value="TG">Togo</option><option value="TK">Tokelau</option><option value="TO">Tonga</option><option value="TT">Trinidad and Tobago</option><option value="TN">Tunisia</option><option value="TR">Turkey</option><option value="TM">Turkmenistan</option><option value="TC">Turks and Caicos Islands</option><option value="TV">Tuvalu</option><option value="UG">Uganda</option><option value="UA">Ukraine</option><option value="AE">United Arab Emirates</option><option value="GB">United Kingdom of Great Britain and Northern Ireland</option><option value="UM">United States Minor Outlying Islands</option><option value="US">United States of America</option><option value="UY">Uruguay</option><option value="UZ">Uzbekistan</option><option value="VU">Vanuatu</option><option value="VE">Venezuela (Bolivarian Republic of)</option><option value="VN">Viet Nam</option><option value="VG">Virgin Islands (British)</option><option value="VI">Virgin Islands (U.S.)</option><option value="WF">Wallis and Futuna</option><option value="EH">Western Sahara</option><option value="YE">Yemen</option><option value="ZM">Zambia</option><option value="ZW">Zimbabwe</option><option value="AX">Åland Islands</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="currentCountry-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Current institution:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="currentInstitution" name="currentInstitution" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="Air University, Islamabad">Air University, Islamabad</option><option value="COMSATS Institute of Information Technology">COMSATS Institute of Information Technology</option><option value="Ghulam Ishaq Khan Institute">Ghulam Ishaq Khan Institute</option><option value="Government College University, Faisalabad">Government College University, Faisalabad</option><option value="Habib University">Habib University</option><option value="Institute of Space Technology, Islamabad">Institute of Space Technology, Islamabad</option><option value="International Islamic University Islamabad">International Islamic University Islamabad</option><option value="Lahore University of Management Sciences (LUMS)">Lahore University of Management Sciences (LUMS)</option><option value="Mehran University of Engineering and Technology, Jamshoro">Mehran University of Engineering and Technology, Jamshoro</option><option value="Mirpur University of Science and Technology (MUST)">Mirpur University of Science and Technology (MUST)</option><option value="National University of Computer and Emerging Sciences (NUCES)">National University of Computer and Emerging Sciences (NUCES)</option><option value="National University of Sciences and Technology (NUST) Islamabad">National University of Sciences and Technology (NUST) Islamabad</option><option value="NED University of Engineering and Technology">NED University of Engineering and Technology</option><option value="NFC Institute of Engineering and Technology">NFC Institute of Engineering and Technology</option><option value="Pakistan Institute of Engineering and Applied Sciences (PIEAS)">Pakistan Institute of Engineering and Applied Sciences (PIEAS)</option><option value="Pir Mehr Ali Shah Arid Agriculture University">Pir Mehr Ali Shah Arid Agriculture University</option><option value="Preston University, Islamabad">Preston University, Islamabad</option><option value="Quaid-e-Awam University, Nawabshah">Quaid-e-Awam University, Nawabshah</option><option value="Quaid-i-Azam University">Quaid-i-Azam University</option><option value="Sarhad University of Information and Technology">Sarhad University of Information and Technology</option><option value="Shaheed Zulfikar Ali Bhutto Institute of Science and Technology (SZABIST)">Shaheed Zulfikar Ali Bhutto Institute of Science and Technology (SZABIST)</option><option value="Sir Syed University of Engineering">Sir Syed University of Engineering</option><option value="Sukkur Institute of Business Administration">Sukkur Institute of Business Administration</option><option value="Superior University, Lahore">Superior University, Lahore</option><option value="University of Engineering &amp; Technology (UET) Lahore">University of Engineering &amp; Technology (UET) Lahore</option><option value="University of Engineering &amp; Technology (UET) Peshawar">University of Engineering &amp; Technology (UET) Peshawar</option><option value="University of Engineering &amp; Technology (UET) Taxila">University of Engineering &amp; Technology (UET) Taxila</option><option value="University of Gujrat">University of Gujrat</option><option value="University of Management and Technalogy (UMT), Lahore">University of Management and Technalogy (UMT), Lahore</option><option value="University of Peshawar">University of Peshawar</option><option value="University of the Punjab">University of the Punjab</option><option value="Virtual University of Pakistan">Virtual University of Pakistan</option><option value="Other">-- other -- (specify below)</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="currentInstitution-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title"></div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="currentInstitutionOther" type="text" name="currentInstitutionOther" value="Riphah International University, Islamabad" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="currentInstitutionOther-error"></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Main website of your current institution:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="currentWeb" type="text" name="currentWeb" placeholder="www.epfl.ch" value="www.riphah.edu.pk" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="currentWeb-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Current programme:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="currentProgramme" name="currentProgramme" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select the closest match --</option><option value="B-Com">Bachelor Communications</option><option value="B-CE">Bachelor Computer Engineering</option><option value="B-CS">Bachelor Computer Science</option><option value="B-CSE">Bachelor Computer Science and Engineering</option><option value="B-ECE">Bachelor Electrical and Computer Engineering</option><option value="B-EE">Bachelor Electrical Engineering</option><option value="B-Other">Bachelor Other</option><option value="B-SE">Bachelor Software Engineering</option><option value="D-Com">Dual Degree Communications</option><option value="D-CE">Dual Degree Computer Engineering</option><option value="D-CS">Dual Degree Computer Science</option><option value="D-CSE">Dual Degree Computer Science and Engineering</option><option value="D-ECE">Dual Degree Electrical and Computer Engineering</option><option value="D-EE">Dual Degree Electrical Engineering</option><option value="D-Other">Dual Degree Other</option><option value="D-SE">Dual Degree Software Engineering</option><option value="M-Com">Master Communications</option><option value="M-CE">Master Computer Engineering</option><option value="M-CS">Master Computer Science</option><option value="M-CSE">Master Computer Science and Engineering</option><option value="M-ECE">Master Electrical and Computer Engineering</option><option value="M-EE">Master Electrical Engineering</option><option value="M-Other">Master Other</option><option value="M-SE">Master Software Engineering</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="currentProgramme-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Current year in the current programme (e.g., 2, 3, 4; if a BSc+MSc programme, count from the beginning of the BSc):</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="currentYear" type="text" name="currentYear" value="4" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="currentYear-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Normal duration of study of the current programme in years (e.g., 4 or 5; full-time, no failures or interruptions; round up if needed):</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="currentDuration" type="text" name="currentDuration" value="4" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="currentDuration-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Current cumulative GPA (e.g., 3.89/4, 3.20/4.33, 14.65/20, or 1.33/5, NA, or
+	      <i>other:</i> followed by whatever appropriate):</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="currentGPA" type="text" name="currentGPA" value="3.92/4" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="currentGPA-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Current ranking in the programme (e.g., 3/123, ~5/200, or top 2%):</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="currentRanking" type="text" name="currentRanking" value="1/20" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="currentRanking-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="row-spacing"></div>
+
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Country of your previous institution, if applicable:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="previousCountry" name="previousCountry" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="AF">Afghanistan</option><option value="AL">Albania</option><option value="DZ">Algeria</option><option value="AS">American Samoa</option><option value="AD">Andorra</option><option value="AO">Angola</option><option value="AI">Anguilla</option><option value="AQ">Antarctica</option><option value="AG">Antigua and Barbuda</option><option value="AR">Argentina</option><option value="AM">Armenia</option><option value="AW">Aruba</option><option value="AU">Australia</option><option value="AT">Austria</option><option value="AZ">Azerbaijan</option><option value="BS">Bahamas</option><option value="BH">Bahrain</option><option value="BD">Bangladesh</option><option value="BB">Barbados</option><option value="BY">Belarus</option><option value="BE">Belgium</option><option value="BZ">Belize</option><option value="BJ">Benin</option><option value="BM">Bermuda</option><option value="BT">Bhutan</option><option value="BO">Bolivia (Plurinational State of)</option><option value="BQ">Bonaire, Sint Eustatius and Saba</option><option value="BA">Bosnia and Herzegovina</option><option value="BW">Botswana</option><option value="BV">Bouvet Island</option><option value="BR">Brazil</option><option value="IO">British Indian Ocean Territory</option><option value="BN">Brunei Darussalam</option><option value="BG">Bulgaria</option><option value="BF">Burkina Faso</option><option value="BI">Burundi</option><option value="CV">Cabo Verde</option><option value="KH">Cambodia</option><option value="CM">Cameroon</option><option value="CA">Canada</option><option value="KY">Cayman Islands</option><option value="CF">Central African Republic</option><option value="TD">Chad</option><option value="CL">Chile</option><option value="CN">China</option><option value="CX">Christmas Island</option><option value="CC">Cocos (Keeling) Islands</option><option value="CO">Colombia</option><option value="KM">Comoros</option><option value="CG">Congo</option><option value="CD">Congo, Democratic Republic of the</option><option value="CK">Cook Islands</option><option value="CR">Costa Rica</option><option value="HR">Croatia</option><option value="CU">Cuba</option><option value="CW">Curaçao</option><option value="CY">Cyprus</option><option value="CZ">Czechia</option><option value="CI">Côte d'Ivoire</option><option value="DK">Denmark</option><option value="DJ">Djibouti</option><option value="DM">Dominica</option><option value="DO">Dominican Republic</option><option value="EC">Ecuador</option><option value="EG">Egypt</option><option value="SV">El Salvador</option><option value="GQ">Equatorial Guinea</option><option value="ER">Eritrea</option><option value="EE">Estonia</option><option value="SZ">Eswatini</option><option value="ET">Ethiopia</option><option value="FK">Falkland Islands (Malvinas)</option><option value="FO">Faroe Islands</option><option value="FJ">Fiji</option><option value="FI">Finland</option><option value="FR">France</option><option value="GF">French Guiana</option><option value="PF">French Polynesia</option><option value="TF">French Southern Territories</option><option value="GA">Gabon</option><option value="GM">Gambia</option><option value="GE">Georgia</option><option value="DE">Germany</option><option value="GH">Ghana</option><option value="GI">Gibraltar</option><option value="GR">Greece</option><option value="GL">Greenland</option><option value="GD">Grenada</option><option value="GP">Guadeloupe</option><option value="GU">Guam</option><option value="GT">Guatemala</option><option value="GG">Guernsey</option><option value="GN">Guinea</option><option value="GW">Guinea-Bissau</option><option value="GY">Guyana</option><option value="HT">Haiti</option><option value="HM">Heard Island and McDonald Islands</option><option value="VA">Holy See</option><option value="HN">Honduras</option><option value="HK">Hong Kong</option><option value="HU">Hungary</option><option value="IS">Iceland</option><option value="IN">India</option><option value="ID">Indonesia</option><option value="IR">Iran (Islamic Republic of)</option><option value="IQ">Iraq</option><option value="IE">Ireland</option><option value="IM">Isle of Man</option><option value="IL">Israel</option><option value="IT">Italy</option><option value="JM">Jamaica</option><option value="JP">Japan</option><option value="JE">Jersey</option><option value="JO">Jordan</option><option value="KZ">Kazakhstan</option><option value="KE">Kenya</option><option value="KI">Kiribati</option><option value="KP">Korea (Democratic People's Republic of)</option><option value="KR">Korea, Republic of</option><option value="KW">Kuwait</option><option value="KG">Kyrgyzstan</option><option value="LA">Lao People's Democratic Republic</option><option value="LV">Latvia</option><option value="LB">Lebanon</option><option value="LS">Lesotho</option><option value="LR">Liberia</option><option value="LY">Libya</option><option value="LI">Liechtenstein</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MO">Macao</option><option value="MG">Madagascar</option><option value="MW">Malawi</option><option value="MY">Malaysia</option><option value="MV">Maldives</option><option value="ML">Mali</option><option value="MT">Malta</option><option value="MH">Marshall Islands</option><option value="MQ">Martinique</option><option value="MR">Mauritania</option><option value="MU">Mauritius</option><option value="YT">Mayotte</option><option value="MX">Mexico</option><option value="FM">Micronesia (Federated States of)</option><option value="MD">Moldova, Republic of</option><option value="MC">Monaco</option><option value="MN">Mongolia</option><option value="ME">Montenegro</option><option value="MS">Montserrat</option><option value="MA">Morocco</option><option value="MZ">Mozambique</option><option value="MM">Myanmar</option><option value="NA">Namibia</option><option value="NR">Nauru</option><option value="NP">Nepal</option><option value="NL">Netherlands</option><option value="NC">New Caledonia</option><option value="NZ">New Zealand</option><option value="NI">Nicaragua</option><option value="NE">Niger</option><option value="NG">Nigeria</option><option value="NU">Niue</option><option value="NF">Norfolk Island</option><option value="MP">Northern Mariana Islands</option><option value="MK">North Macedonia</option><option value="NO">Norway</option><option value="OM">Oman</option><option value="PK">Pakistan</option><option value="PW">Palau</option><option value="PS">Palestine, State of</option><option value="PA">Panama</option><option value="PG">Papua New Guinea</option><option value="PY">Paraguay</option><option value="PE">Peru</option><option value="PH">Philippines</option><option value="PN">Pitcairn</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="PR">Puerto Rico</option><option value="QA">Qatar</option><option value="RO">Romania</option><option value="RU">Russian Federation</option><option value="RW">Rwanda</option><option value="RE">Réunion</option><option value="BL">Saint Barthélemy</option><option value="SH">Saint Helena, Ascension and Tristan da Cunha</option><option value="KN">Saint Kitts and Nevis</option><option value="LC">Saint Lucia</option><option value="MF">Saint Martin (French part)</option><option value="PM">Saint Pierre and Miquelon</option><option value="VC">Saint Vincent and the Grenadines</option><option value="WS">Samoa</option><option value="SM">San Marino</option><option value="ST">Sao Tome and Principe</option><option value="SA">Saudi Arabia</option><option value="SN">Senegal</option><option value="RS">Serbia</option><option value="SC">Seychelles</option><option value="SL">Sierra Leone</option><option value="SG">Singapore</option><option value="SX">Sint Maarten (Dutch part)</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="SB">Solomon Islands</option><option value="SO">Somalia</option><option value="ZA">South Africa</option><option value="GS">South Georgia and the South Sandwich Islands</option><option value="SS">South Sudan</option><option value="ES">Spain</option><option value="LK">Sri Lanka</option><option value="SD">Sudan</option><option value="SR">Suriname</option><option value="SJ">Svalbard and Jan Mayen</option><option value="SE">Sweden</option><option value="CH">Switzerland</option><option value="SY">Syrian Arab Republic</option><option value="TW">Taiwan, Province of China</option><option value="TJ">Tajikistan</option><option value="TZ">Tanzania, United Republic of</option><option value="TH">Thailand</option><option value="TL">Timor-Leste</option><option value="TG">Togo</option><option value="TK">Tokelau</option><option value="TO">Tonga</option><option value="TT">Trinidad and Tobago</option><option value="TN">Tunisia</option><option value="TR">Turkey</option><option value="TM">Turkmenistan</option><option value="TC">Turks and Caicos Islands</option><option value="TV">Tuvalu</option><option value="UG">Uganda</option><option value="UA">Ukraine</option><option value="AE">United Arab Emirates</option><option value="GB">United Kingdom of Great Britain and Northern Ireland</option><option value="UM">United States Minor Outlying Islands</option><option value="US">United States of America</option><option value="UY">Uruguay</option><option value="UZ">Uzbekistan</option><option value="VU">Vanuatu</option><option value="VE">Venezuela (Bolivarian Republic of)</option><option value="VN">Viet Nam</option><option value="VG">Virgin Islands (British)</option><option value="VI">Virgin Islands (U.S.)</option><option value="WF">Wallis and Futuna</option><option value="EH">Western Sahara</option><option value="YE">Yemen</option><option value="ZM">Zambia</option><option value="ZW">Zimbabwe</option><option value="AX">Åland Islands</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="previousCountry-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Previous institution:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="previousInstitution" name="previousInstitution" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="Air University, Islamabad">Air University, Islamabad</option><option value="COMSATS Institute of Information Technology">COMSATS Institute of Information Technology</option><option value="Ghulam Ishaq Khan Institute">Ghulam Ishaq Khan Institute</option><option value="Government College University, Faisalabad">Government College University, Faisalabad</option><option value="Habib University">Habib University</option><option value="Institute of Space Technology, Islamabad">Institute of Space Technology, Islamabad</option><option value="International Islamic University Islamabad">International Islamic University Islamabad</option><option value="Lahore University of Management Sciences (LUMS)">Lahore University of Management Sciences (LUMS)</option><option value="Mehran University of Engineering and Technology, Jamshoro">Mehran University of Engineering and Technology, Jamshoro</option><option value="Mirpur University of Science and Technology (MUST)">Mirpur University of Science and Technology (MUST)</option><option value="National University of Computer and Emerging Sciences (NUCES)">National University of Computer and Emerging Sciences (NUCES)</option><option value="National University of Sciences and Technology (NUST) Islamabad">National University of Sciences and Technology (NUST) Islamabad</option><option value="NED University of Engineering and Technology">NED University of Engineering and Technology</option><option value="NFC Institute of Engineering and Technology">NFC Institute of Engineering and Technology</option><option value="Pakistan Institute of Engineering and Applied Sciences (PIEAS)">Pakistan Institute of Engineering and Applied Sciences (PIEAS)</option><option value="Pir Mehr Ali Shah Arid Agriculture University">Pir Mehr Ali Shah Arid Agriculture University</option><option value="Preston University, Islamabad">Preston University, Islamabad</option><option value="Quaid-e-Awam University, Nawabshah">Quaid-e-Awam University, Nawabshah</option><option value="Quaid-i-Azam University">Quaid-i-Azam University</option><option value="Sarhad University of Information and Technology">Sarhad University of Information and Technology</option><option value="Shaheed Zulfikar Ali Bhutto Institute of Science and Technology (SZABIST)">Shaheed Zulfikar Ali Bhutto Institute of Science and Technology (SZABIST)</option><option value="Sir Syed University of Engineering">Sir Syed University of Engineering</option><option value="Sukkur Institute of Business Administration">Sukkur Institute of Business Administration</option><option value="Superior University, Lahore">Superior University, Lahore</option><option value="University of Engineering &amp; Technology (UET) Lahore">University of Engineering &amp; Technology (UET) Lahore</option><option value="University of Engineering &amp; Technology (UET) Peshawar">University of Engineering &amp; Technology (UET) Peshawar</option><option value="University of Engineering &amp; Technology (UET) Taxila">University of Engineering &amp; Technology (UET) Taxila</option><option value="University of Gujrat">University of Gujrat</option><option value="University of Management and Technalogy (UMT), Lahore">University of Management and Technalogy (UMT), Lahore</option><option value="University of Peshawar">University of Peshawar</option><option value="University of the Punjab">University of the Punjab</option><option value="Virtual University of Pakistan">Virtual University of Pakistan</option><option value="Other">-- other -- (specify below)</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="previousInstitution-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title"></div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="previousInstitutionOther" type="text" name="previousInstitutionOther" value="" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)" disabled="">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="previousInstitutionOther-error"></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Main website of your previous institution, if applicable:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="previousWeb" type="text" name="previousWeb" placeholder="www.epfl.ch" value="www.superior.edu.pk" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)" disabled="">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="previousWeb-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Previous programme, if applicable:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="previousProgramme" name="previousProgramme" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="B-Com">Bachelor Communications</option><option value="B-CE">Bachelor Computer Engineering</option><option value="B-CS">Bachelor Computer Science</option><option value="B-CSE">Bachelor Computer Science and Engineering</option><option value="B-ECE">Bachelor Electrical and Computer Engineering</option><option value="B-EE">Bachelor Electrical Engineering</option><option value="B-Other">Bachelor Other</option><option value="B-SE">Bachelor Software Engineering</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="previousProgramme-error"><div class="error-field warning">Optional field</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Previous cumulative GPA, if applicable (e.g., 3.89/4, 3.20/4.33, 14.65/20, or 1.33/5, or
+	      <i>other:</i> followed by whatever appropriate):</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="previousGPA" type="text" name="previousGPA" value="" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="previousGPA-error"><div class="error-field warning">Optional field</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Previous ranking in the programme, if applicable (e.g., 3/123, ~5/200, or top 2%):</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="previousRanking" type="text" name="previousRanking" value="" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="previousRanking-error"><div class="error-field warning">Optional field</div></div>
+	  </div>
+	</div>
+	<div class="row-spacing"></div>
+
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">First interest domain:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="domain1" name="domain1" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="ATCS">Algorithms &amp; Theoretical Computer Science</option><option value="AIML">Artificial Intelligence &amp; Machine Learning</option><option value="CAIS">Computer Architecture &amp; Integrated Systems</option><option value="DMIR">Data Management &amp; Information Retrieval</option><option value="DE">Digital Education</option><option value="HCI">Human-Computer Interaction</option><option value="ICT">Information &amp; Communication Theory</option><option value="OSN">Operating Systems &amp; Networks</option><option value="PLFM">Programming Languages &amp; Formal Methods</option><option value="SP">Security &amp; Privacy</option><option value="SIP">Signal &amp; Image Processing</option><option value="SYS">Systems</option><option value="VC">Visual Computing</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="domain1-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Second interest domain:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="domain2" name="domain2" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="ATCS">Algorithms &amp; Theoretical Computer Science</option><option value="AIML">Artificial Intelligence &amp; Machine Learning</option><option value="CAIS">Computer Architecture &amp; Integrated Systems</option><option value="DMIR">Data Management &amp; Information Retrieval</option><option value="DE">Digital Education</option><option value="HCI">Human-Computer Interaction</option><option value="ICT">Information &amp; Communication Theory</option><option value="OSN">Operating Systems &amp; Networks</option><option value="PLFM">Programming Languages &amp; Formal Methods</option><option value="SP">Security &amp; Privacy</option><option value="SIP">Signal &amp; Image Processing</option><option value="SYS">Systems</option><option value="VC">Visual Computing</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="domain2-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Third interest domain:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="domain3" name="domain3" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="ATCS">Algorithms &amp; Theoretical Computer Science</option><option value="AIML">Artificial Intelligence &amp; Machine Learning</option><option value="CAIS">Computer Architecture &amp; Integrated Systems</option><option value="DMIR">Data Management &amp; Information Retrieval</option><option value="DE">Digital Education</option><option value="HCI">Human-Computer Interaction</option><option value="ICT">Information &amp; Communication Theory</option><option value="OSN">Operating Systems &amp; Networks</option><option value="PLFM">Programming Languages &amp; Formal Methods</option><option value="SP">Security &amp; Privacy</option><option value="SIP">Signal &amp; Image Processing</option><option value="SYS">Systems</option><option value="VC">Visual Computing</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="domain3-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">First preferred supervisor:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="supervisor1" name="supervisor1" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="112464">Alain Wegmann</option><option value="348124">Alessandro Chiesa</option><option value="318514">Alexander Mathis</option><option value="129343">Alexandre Alahi</option><option value="183631">Amir Zamir</option><option value="177957">Anastasia Ailamaki</option><option value="194090">Andreas Burg</option><option value="184811">Anne-Marie Kermarrec</option><option value="332696">Antoine Bosselut</option><option value="177958">Babak Falsafi</option><option value="177766">Barbara Jobstmann</option><option value="105035">Bertrand Dutoit</option><option value="105074">Boi Faltings</option><option value="257875">Bryan Ford</option><option value="290659">Carmela Troncoso</option><option value="205917">Christoph Koch</option><option value="229105">Edouard Bugnion</option><option value="120091">Emmanuel Abbé</option><option value="131639">Emre Telatar</option><option value="102717">Francesco Mondada</option><option value="183121">Friedrich Eisenbrand</option><option value="174121">Frédéric Kaplan</option><option value="172241">George Candea</option><option value="167918">Giovanni De Micheli</option><option value="240726">James Larus</option><option value="105427">Jean-Pierre Hubaux</option><option value="105633">Jean-Yves Le Boudec</option><option value="166540">Jeffrey Huang</option><option value="134136">Karl Aberer</option><option value="176638">Katerina Argyraki</option><option value="331764">Lenka Zdeborová</option><option value="263768">Marcel Salathé</option><option value="196500">Mark Pauly</option><option value="276449">Martin Jaggi</option><option value="126003">Martin Odersky</option><option value="112354">Martin Rajman</option><option value="107537">Martin Vetterli</option><option value="303470">Mathias Payer</option><option value="152655">Matthias Grossglauser</option><option value="122796">Michael Gastpar</option><option value="179025">Michael Kapralov</option><option value="318509">Mika Göös</option><option value="208436">Mirjana Stojilović</option><option value="210230">Nicola Marzari</option><option value="317566">Nicolas Flammarion</option><option value="107423">Nicolas Macris</option><option value="213225">Ola Svensson</option><option value="107931">Olivier Lévêque</option><option value="101954">Paolo Ienne</option><option value="101475">Pascal Frossard</option><option value="112366">Pascal Fua</option><option value="103925">Patrick Thiran</option><option value="106155">Pearl Pu Faltings</option><option value="155704">Pierre Dillenbourg</option><option value="120906">Pierre Vandergheynst</option><option value="105326">Rachid Guerraoui</option><option value="278364">Robert West</option><option value="104608">Ronan Boulic</option><option value="124369">Rüdiger Urbanke</option><option value="125681">Sabine Süsstrunk</option><option value="182237">Sandro Carrara</option><option value="331765">Sanidhya Kashyap</option><option value="131602">Serge Vaudenay</option><option value="321948">Tanja Käser</option><option value="105043">Touradj Ebrahimi</option><option value="177241">Viktor Kunčak</option><option value="199128">Volkan Cevher</option><option value="265226">Wenzel Jakob</option><option value="111732">Wulfram Gerstner</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="supervisor1-error"><div class="error-field warning">Optional field</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Second preferred supervisor:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="supervisor2" name="supervisor2" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="112464">Alain Wegmann</option><option value="348124">Alessandro Chiesa</option><option value="318514">Alexander Mathis</option><option value="129343">Alexandre Alahi</option><option value="183631">Amir Zamir</option><option value="177957">Anastasia Ailamaki</option><option value="194090">Andreas Burg</option><option value="184811">Anne-Marie Kermarrec</option><option value="332696">Antoine Bosselut</option><option value="177958">Babak Falsafi</option><option value="177766">Barbara Jobstmann</option><option value="105035">Bertrand Dutoit</option><option value="105074">Boi Faltings</option><option value="257875">Bryan Ford</option><option value="290659">Carmela Troncoso</option><option value="205917">Christoph Koch</option><option value="229105">Edouard Bugnion</option><option value="120091">Emmanuel Abbé</option><option value="131639">Emre Telatar</option><option value="102717">Francesco Mondada</option><option value="183121">Friedrich Eisenbrand</option><option value="174121">Frédéric Kaplan</option><option value="172241">George Candea</option><option value="167918">Giovanni De Micheli</option><option value="240726">James Larus</option><option value="105427">Jean-Pierre Hubaux</option><option value="105633">Jean-Yves Le Boudec</option><option value="166540">Jeffrey Huang</option><option value="134136">Karl Aberer</option><option value="176638">Katerina Argyraki</option><option value="331764">Lenka Zdeborová</option><option value="263768">Marcel Salathé</option><option value="196500">Mark Pauly</option><option value="276449">Martin Jaggi</option><option value="126003">Martin Odersky</option><option value="112354">Martin Rajman</option><option value="107537">Martin Vetterli</option><option value="303470">Mathias Payer</option><option value="152655">Matthias Grossglauser</option><option value="122796">Michael Gastpar</option><option value="179025">Michael Kapralov</option><option value="318509">Mika Göös</option><option value="208436">Mirjana Stojilović</option><option value="210230">Nicola Marzari</option><option value="317566">Nicolas Flammarion</option><option value="107423">Nicolas Macris</option><option value="213225">Ola Svensson</option><option value="107931">Olivier Lévêque</option><option value="101954">Paolo Ienne</option><option value="101475">Pascal Frossard</option><option value="112366">Pascal Fua</option><option value="103925">Patrick Thiran</option><option value="106155">Pearl Pu Faltings</option><option value="155704">Pierre Dillenbourg</option><option value="120906">Pierre Vandergheynst</option><option value="105326">Rachid Guerraoui</option><option value="278364">Robert West</option><option value="104608">Ronan Boulic</option><option value="124369">Rüdiger Urbanke</option><option value="125681">Sabine Süsstrunk</option><option value="182237">Sandro Carrara</option><option value="331765">Sanidhya Kashyap</option><option value="131602">Serge Vaudenay</option><option value="321948">Tanja Käser</option><option value="105043">Touradj Ebrahimi</option><option value="177241">Viktor Kunčak</option><option value="199128">Volkan Cevher</option><option value="265226">Wenzel Jakob</option><option value="111732">Wulfram Gerstner</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="supervisor2-error"><div class="error-field warning">Optional field</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Third preferred supervisor:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="supervisor3" name="supervisor3" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="112464">Alain Wegmann</option><option value="348124">Alessandro Chiesa</option><option value="318514">Alexander Mathis</option><option value="129343">Alexandre Alahi</option><option value="183631">Amir Zamir</option><option value="177957">Anastasia Ailamaki</option><option value="194090">Andreas Burg</option><option value="184811">Anne-Marie Kermarrec</option><option value="332696">Antoine Bosselut</option><option value="177958">Babak Falsafi</option><option value="177766">Barbara Jobstmann</option><option value="105035">Bertrand Dutoit</option><option value="105074">Boi Faltings</option><option value="257875">Bryan Ford</option><option value="290659">Carmela Troncoso</option><option value="205917">Christoph Koch</option><option value="229105">Edouard Bugnion</option><option value="120091">Emmanuel Abbé</option><option value="131639">Emre Telatar</option><option value="102717">Francesco Mondada</option><option value="183121">Friedrich Eisenbrand</option><option value="174121">Frédéric Kaplan</option><option value="172241">George Candea</option><option value="167918">Giovanni De Micheli</option><option value="240726">James Larus</option><option value="105427">Jean-Pierre Hubaux</option><option value="105633">Jean-Yves Le Boudec</option><option value="166540">Jeffrey Huang</option><option value="134136">Karl Aberer</option><option value="176638">Katerina Argyraki</option><option value="331764">Lenka Zdeborová</option><option value="263768">Marcel Salathé</option><option value="196500">Mark Pauly</option><option value="276449">Martin Jaggi</option><option value="126003">Martin Odersky</option><option value="112354">Martin Rajman</option><option value="107537">Martin Vetterli</option><option value="303470">Mathias Payer</option><option value="152655">Matthias Grossglauser</option><option value="122796">Michael Gastpar</option><option value="179025">Michael Kapralov</option><option value="318509">Mika Göös</option><option value="208436">Mirjana Stojilović</option><option value="210230">Nicola Marzari</option><option value="317566">Nicolas Flammarion</option><option value="107423">Nicolas Macris</option><option value="213225">Ola Svensson</option><option value="107931">Olivier Lévêque</option><option value="101954">Paolo Ienne</option><option value="101475">Pascal Frossard</option><option value="112366">Pascal Fua</option><option value="103925">Patrick Thiran</option><option value="106155">Pearl Pu Faltings</option><option value="155704">Pierre Dillenbourg</option><option value="120906">Pierre Vandergheynst</option><option value="105326">Rachid Guerraoui</option><option value="278364">Robert West</option><option value="104608">Ronan Boulic</option><option value="124369">Rüdiger Urbanke</option><option value="125681">Sabine Süsstrunk</option><option value="182237">Sandro Carrara</option><option value="331765">Sanidhya Kashyap</option><option value="131602">Serge Vaudenay</option><option value="321948">Tanja Käser</option><option value="105043">Touradj Ebrahimi</option><option value="177241">Viktor Kunčak</option><option value="199128">Volkan Cevher</option><option value="265226">Wenzel Jakob</option><option value="111732">Wulfram Gerstner</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="supervisor3-error"><div class="error-field warning">Optional field</div></div>
+	  </div>
+	</div>
+	<div class="row-spacing"></div>
+
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Earliest starting date:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="startDate" type="text" name="startDate" placeholder="DD-MM-YYYY" value="" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="startDate-error"><div class="error-field warning">Optional field</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Latest ending date:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="endDate" type="text" name="endDate" placeholder="DD-MM-YYYY" value="" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="endDate-error"><div class="error-field warning">Optional field</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Preferred length of stay in weeks:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="durationWeeks" type="text" name="durationWeeks" value="" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="durationWeeks-error"><div class="error-field warning">Optional field</div></div>
+	  </div>
+	</div>
+	<div class="row-spacing"></div>
+
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">How did you first hear of Summer@EPFL:</div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="howLearnt" name="howLearnt" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option><option value="Friends">Classmate, senior, friend, family, etc.</option><option value="EPFL Faculty">EPFL professor</option><option value="Facebook">Facebook</option><option value="Poster">Poster displayed in my institution</option><option value="Faculty">Professor, dean, some university office, etc.</option><option value="Previous">Someone who applied or participated before</option><option value="Web">Web search through Google, Bing, etc.</option><option value="Other">-- other -- (specify below)</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="howLearnt-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title"></div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <input id="howLearntOther" type="text" name="howLearntOther" value="" onfocus="saveInitialValue(this.id)" onblur="validate(this.id)" disabled="">
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="howLearntOther-error"></div>
+	  </div>
+	</div>
+	<div class="row-spacing"></div>
+
+	<div class="fields-row-desktop">
+	  <div class="fields-row-title-mobile">
+	    <div class="col-title">Privacy policy agreement (essentially, you
+	      consent to having EPFL store and process the information
+	      you submitted so as to process your application; more
+	      details <a href="https://go.epfl.ch/privacy-policy" target="_blank">here</a>):
+	    </div>
+	  </div>
+	  <div class="fields-row-input-mobile">
+	    <div class="col-input">
+	      <select id="privacyOk" name="privacyOk" onfocus="saveInitialValue(this.id)" onchange="validate(this.id)">
+		<option value="">-- select one --</option>
+		<option value="T">Yes</option>
+		<option value="F">No</option>
+	      </select>
+	    </div>
+	  </div>
+	  <div class="fields-row-error-mobile">
+	    <div class="col-error" id="privacyOk-error"><div class="error-field ok">Ok</div></div>
+	  </div>
+	</div>
+      </div>
+
+      <div class="header">
+	Your Files
+      </div>
+
+      <div class="instructions">
+	You need to upload at least three files, one file per type.<br>
+	Individual files are limited to about 10 MiB each.<br>
+	You can submit as most 10 files in total.<br>
+	Only PDF files are accepted.<br>
+      </div>
+
+      <div class="files">
+	<div class="files-error" id="files-error"><div class="error-field ok">Ok</div></div>
+
+	<div class="uploaded-files">
+	  <div class="files-table">
+<div class="files-header">
+<div class="col-type">Type</div>
+<div class="col-filename">File</div>
+<div class="col-size">Size (bytes)</div>
+<div class="col-actions">Actions</div>
+</div>
+<div class="files-row">
+<div class="col-type">Letter of motivation</div>
+<div class="col-filename">Motivational Letter1.pdf</div>
+<div class="col-size">153492</div>
+<div class="col-actions"><a class="button small" href="https://summer.epfl.ch/apply/ec778dae8c7035f3f2c57a1069318890/view-file/0/Motivational%20Letter1.pdf" target="_blank">View</a> <span class="readonly"><a class="button small" href="https://summer.epfl.ch/apply/ec778dae8c7035f3f2c57a1069318890/delete-file/0">Delete</a></span>
+</div>
+</div>
+<div class="files-row">
+<div class="col-type">Curriculum vitae</div>
+<div class="col-filename">AYESHA ZAKA, Resume.pdf</div>
+<div class="col-size">166870</div>
+<div class="col-actions"><a class="button small" href="https://summer.epfl.ch/apply/ec778dae8c7035f3f2c57a1069318890/view-file/1/AYESHA%20ZAKA%2C%20Resume.pdf" target="_blank">View</a> <span class="readonly"><a class="button small" href="https://summer.epfl.ch/apply/ec778dae8c7035f3f2c57a1069318890/delete-file/1">Delete</a></span>
+</div>
+</div>
+<div class="files-row">
+<div class="col-type">Transcripts</div>
+<div class="col-filename">Result 7th semester.pdf</div>
+<div class="col-size">10245</div>
+<div class="col-actions"><a class="button small" href="https://summer.epfl.ch/apply/ec778dae8c7035f3f2c57a1069318890/view-file/2/Result%207th%20semester.pdf" target="_blank">View</a> <span class="readonly"><a class="button small" href="https://summer.epfl.ch/apply/ec778dae8c7035f3f2c57a1069318890/delete-file/2">Delete</a></span>
+</div>
+</div>
+</div>
+
+	</div>
+
+	<div class="upload">
+	  <div class="subheader">
+	    Upload a new file:
+	  </div>
+
+	  <div class="upload-type">
+	    Type:
+	    <select class="file-type" id="fileType" name="fileType" onchange="enableOrDisableFileSubmit()">
+	      <option value="">-- select one --</option>
+	      <option value="letterOfMotivation">Letter of motivation</option>
+	      <option value="curriculumVitae">Curriculum vitae</option>
+	      <option value="transcripts">Transcripts</option>
+	    </select>
+	  </div>
+	  
+	  <div class="upload-file">
+	    <input id="fileToUpload" name="fileToUpload" type="file" accept=".pdf" onchange="enableOrDisableFileSubmit()">
+	  </div>
+	</div>
+      </div>
+
+      <div class="buttons">
+	<div class="tooltip"><input class="button disabled" id="button-upload" type="submit" name="upload-submit" value="Upload File">
+	  <span class="tooltiptext">Select a file and its type to upload it.</span>
+	</div>
+      </div>
+
+      <div class="buttons-final">
+	<div class="tooltip">
+	  <button class="button" id="button-save" type="submit" name="save-submit" value="Save">
+	    Save Form
+	  </button>
+	  <span class="tooltiptext">You can save at any time.<br>All fields without errors will be saved.</span>
+	</div>
+	<div class="tooltip">
+	  <button class="button" id="button-submit" type="submit" name="submit-submit" value="Submit">
+	    Submit Form
+	  </button>
+	  <span class="tooltiptext">You can only submit when there are no errors.<br>You can resubmit as often as you wish.</span>
+	</div>
+      </div>
+    
+    </form>
+
+    
+  
+
+
+</body><grammarly-desktop-integration data-grammarly-shadow-root="true"></grammarly-desktop-integration></html>
